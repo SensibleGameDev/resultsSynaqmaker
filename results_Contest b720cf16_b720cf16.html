@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contest b720cf16 — Результаты</title>
+    <style>
+        :root {
+            --bg: #0f1117;
+            --card: #181b23;
+            --border: #2a2d38;
+            --text: #e4e6ed;
+            --muted: #8b8fa3;
+            --accent: #3b82f6;
+            --green: #22c55e;
+            --red: #ef4444;
+            --gold: #fbbf24;
+            --fts-bg: #14532d;
+            --fts-color: #86efac;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 24px 20px; }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1e3a5f 0%, #0f1117 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 32px 0;
+            margin-bottom: 32px;
+        }
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        .header .meta {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-top: 6px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .badge-icpc { background: #1e3a5f; color: #93c5fd; }
+        .badge-points { background: #3b1f5e; color: #c4b5fd; }
+        .badge-group { background: #713f12; color: #fde68a; }
+
+        /* Stats row */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px 16px;
+            text-align: center;
+        }
+        .stat-card .label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+        .stat-card .value { font-size: 1.6rem; font-weight: 700; }
+        .stat-card .value.green { color: var(--green); }
+        .stat-card .value.red { color: var(--red); }
+        .stat-card .value.blue { color: var(--accent); }
+
+        /* Table */
+        .results-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: var(--card);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            font-size: 0.88rem;
+        }
+        .results-table thead th {
+            background: #1a1d28;
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 12px 8px;
+            border-bottom: 2px solid var(--border);
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .results-table thead th:first-child { text-align: center; width: 44px; }
+        .results-table thead th:nth-child(2) { text-align: left; }
+        .results-table thead th:nth-child(3) { text-align: left; }
+        .results-table tbody tr { transition: background .15s; }
+        .results-table tbody tr:hover { background: rgba(59,130,246,.06); }
+        .results-table tbody tr:nth-child(even) { background: rgba(255,255,255,.015); }
+        .results-table tbody tr:nth-child(even):hover { background: rgba(59,130,246,.06); }
+        .results-table td {
+            padding: 10px 8px;
+            border-bottom: 1px solid rgba(255,255,255,.04);
+            text-align: center;
+            vertical-align: middle;
+        }
+        .results-table td:first-child {
+            font-weight: 600;
+            color: var(--muted);
+            text-align: center;
+            width: 44px;
+        }
+        .results-table td:nth-child(2) { text-align: left; font-weight: 600; color: #fff; }
+        .results-table td:nth-child(3) { text-align: left; color: var(--muted); font-size: 0.82rem; }
+
+        /* Task cell states */
+        .cell-ok {
+            background: rgba(34,197,94,.12);
+            color: var(--green);
+            font-weight: 700;
+            border-radius: 4px;
+        }
+        .cell-wa {
+            background: rgba(239,68,68,.1);
+            color: var(--red);
+            font-weight: 600;
+            border-radius: 4px;
+        }
+        .cell-fts {
+            background: var(--fts-bg) !important;
+            color: var(--fts-color) !important;
+            position: relative;
+        }
+        .cell-fts::after {
+            content: '★';
+            position: absolute;
+            top: -2px;
+            right: 1px;
+            font-size: 0.7rem;
+            color: var(--gold);
+        }
+        .cell-neutral { color: rgba(255,255,255,.12); }
+        .cell-score { font-weight: 700; color: var(--accent); font-size: 1.05em; }
+        .cell-penalty { color: var(--muted); }
+        .cell-time { color: var(--muted); font-size: 0.78rem; }
+
+        /* Medal rows */
+        .medal-gold td { background: rgba(251,191,36,.08) !important; }
+        .medal-gold td:first-child { color: var(--gold) !important; }
+        .medal-silver td { background: rgba(192,192,192,.06) !important; }
+        .medal-silver td:first-child { color: #c0c0c0 !important; }
+        .medal-bronze td { background: rgba(205,127,50,.06) !important; }
+        .medal-bronze td:first-child { color: #cd7f32 !important; }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.8rem;
+            padding: 28px 0 16px;
+            border-top: 1px solid var(--border);
+            margin-top: 32px;
+        }
+        .footer a { color: var(--accent); text-decoration: none; }
+
+        @media (max-width: 768px) {
+            .container { padding: 12px 8px; }
+            .header h1 { font-size: 1.3rem; }
+            .results-table { font-size: 0.78rem; }
+            .results-table td, .results-table thead th { padding: 6px 4px; }
+        }
+
+        @media print {
+            body { background: #fff; color: #000; }
+            .header { background: none; border-bottom: 2px solid #000; }
+            .header h1 { color: #000; }
+            .results-table { border-color: #ccc; }
+            .results-table thead th { background: #f0f0f0; color: #000; border-color: #ccc; }
+            .results-table td { border-color: #ddd; }
+            .cell-ok { background: #d4edda !important; color: #155724 !important; }
+            .cell-wa { background: #f8d7da !important; color: #721c24 !important; }
+            .cell-fts { background: #c3e6cb !important; color: #0b2e13 !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="container">
+        <h1>Contest b720cf16
+            <span class="badge badge-icpc">ICPC</span>
+            
+        </h1>
+        <div class="meta">
+            10 участников &middot; 7 задач &middot;
+            Экспортировано: 05.05.2026 01:05
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="label">Участников</div>
+            <div class="value blue">10</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Всего посылок</div>
+            <div class="value">106</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Удачных</div>
+            <div class="value green">17 <span style="font-size:.65em;opacity:.7">(16.0%)</span></div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Неудачных</div>
+            <div class="value red">89</div>
+        </div>
+    </div>
+
+    <table class="results-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Участник</th>
+                <th>Организация</th>
+                
+                <th title="Асык ату">A</th>
+                
+                <th title="Фигуры в форме восьмерки">B</th>
+                
+                <th title="Поселки">C</th>
+                
+                <th title="Сумма диапазона ">D</th>
+                
+                <th title="Праздничное чаепитие">E</th>
+                
+                <th title="Часы и строки">F</th>
+                
+                <th title="Праздничный дастархан">G</th>
+                
+                <th>Решено</th>
+                <th>Штраф</th>
+            </tr>
+        </thead>
+        <tbody>
+            
+            <tr class="">
+                <td>1</td>
+                <td>Чукалин Антон</td>
+                <td>М И-11-1</td>
+                
+                    
+                    
+                        
+                        <td class="cell-ok ">
+                            +4
+                            <div class="cell-time">(141')</div>
+                        </td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-ok cell-fts">
+                            +
+                            <div class="cell-time">(61')</div>
+                        </td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-ok ">
+                            +3
+                            <div class="cell-time">(86')</div>
+                        </td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-ok ">
+                            +
+                            <div class="cell-time">(95')</div>
+                        </td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-ok cell-fts">
+                            +
+                            <div class="cell-time">(114')</div>
+                        </td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                <td class="cell-score">5</td>
+                <td class="cell-penalty">637</td>
+            </tr>
+            
+            <tr class="">
+                <td>2</td>
+                <td>Алаш Құралған</td>
+                <td>И(IP)-12</td>
+                
+                    
+                    
+                        
+                        <td class="cell-wa">-4</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-ok cell-fts">
+                            +5
+                            <div class="cell-time">(49')</div>
+                        </td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-ok ">
+                            +6
+                            <div class="cell-time">(103')</div>
+                        </td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-ok ">
+                            +7
+                            <div class="cell-time">(118')</div>
+                        </td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                <td class="cell-score">3</td>
+                <td class="cell-penalty">630</td>
+            </tr>
+            
+            <tr class="">
+                <td>3</td>
+                <td>Olymp(Мустафин,Маханов)</td>
+                <td>ИС-12</td>
+                
+                    
+                    
+                        
+                        <td class="cell-wa">-5</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-ok ">
+                            +
+                            <div class="cell-time">(94')</div>
+                        </td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-ok ">
+                            +5
+                            <div class="cell-time">(75')</div>
+                        </td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                <td class="cell-score">2</td>
+                <td class="cell-penalty">269</td>
+            </tr>
+            
+            <tr class="">
+                <td>4</td>
+                <td>Kto mi(Сырым,Кабиев)</td>
+                <td>ИР-21</td>
+                
+                    
+                    
+                        
+                        <td class="cell-wa">-4</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-wa">-6</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-ok ">
+                            +
+                            <div class="cell-time">(127')</div>
+                        </td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-ok cell-fts">
+                            +4
+                            <div class="cell-time">(68')</div>
+                        </td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                <td class="cell-score">2</td>
+                <td class="cell-penalty">275</td>
+            </tr>
+            
+            <tr class="">
+                <td>5</td>
+                <td>LowTabTeam(Кабесов,Хамзин)</td>
+                <td>ИР-31</td>
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-wa">-3</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-ok ">
+                            +3
+                            <div class="cell-time">(87')</div>
+                        </td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-ok ">
+                            +
+                            <div class="cell-time">(151')</div>
+                        </td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                <td class="cell-score">2</td>
+                <td class="cell-penalty">298</td>
+            </tr>
+            
+            <tr class="">
+                <td>6</td>
+                <td>Robots(Болдырев,Даупаев)</td>
+                <td>ИР-31-1</td>
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-ok ">
+                            +1
+                            <div class="cell-time">(89')</div>
+                        </td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                <td class="cell-score">1</td>
+                <td class="cell-penalty">109</td>
+            </tr>
+            
+            <tr class="">
+                <td>7</td>
+                <td>Сериков Ералы</td>
+                <td>ИС-21</td>
+                
+                    
+                    
+                        
+                        <td class="cell-ok cell-fts">
+                            +2
+                            <div class="cell-time">(76')</div>
+                        </td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-wa">-3</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-wa">-1</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                <td class="cell-score">1</td>
+                <td class="cell-penalty">116</td>
+            </tr>
+            
+            <tr class="">
+                <td>8</td>
+                <td>IR21Team(Рысқали,Ғұмар)</td>
+                <td>ИР-21</td>
+                
+                    
+                    
+                        
+                        <td class="cell-wa">-2</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-wa">-1</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-ok ">
+                            +1
+                            <div class="cell-time">(173')</div>
+                        </td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                <td class="cell-score">1</td>
+                <td class="cell-penalty">193</td>
+            </tr>
+            
+            <tr class="">
+                <td>9</td>
+                <td>Рябкин Владислав</td>
+                <td>И-22</td>
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-wa">-7</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-wa">-4</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-wa">-2</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                <td class="cell-score">0</td>
+                <td class="cell-penalty">0</td>
+            </tr>
+            
+            <tr class="">
+                <td>10</td>
+                <td>FURIA(Нариманов,Хайрат)</td>
+                <td>ИР-31</td>
+                
+                    
+                    
+                        
+                        <td class="cell-wa">-1</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-wa">-1</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-wa">-3</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-neutral">·</td>
+                        
+                    
+                
+                    
+                    
+                        
+                        <td class="cell-wa">-1</td>
+                        
+                    
+                
+                <td class="cell-score">0</td>
+                <td class="cell-penalty">0</td>
+            </tr>
+            
+        </tbody>
+    </table>
+
+    <div class="footer">
+        Создано с помощью <a href="#">Synaqmaker Resolver</a> &middot; ICPC-style Scoreboard
+    </div>
+</div>
+
+</body>
+</html>
